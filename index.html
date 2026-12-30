@@ -1,5 +1,6 @@
 <<!DOCTYPE html>
 <html lang="es">
+</style>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -83,8 +84,72 @@
 
     .modal-backdrop { backdrop-filter: blur(6px); }
   </style>
+  <style>
+    #intro-gate {
+    --gate-bg: #faf7ff;
+    --gate-bg-alt: #f3e8ff;
+    --gate-accent: #7e22ce;
+    --gate-accent-soft: #a855f7;
+    --gate-text: #271738;
+    --gate-muted: #6e5785;
+
+    background: radial-gradient(circle at top, var(--gate-bg-alt), var(--gate-bg) 55%, #ffffff 100%);
+    color: var(--gate-text);
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #intro-gate.gate-done {
+    opacity: 0;
+    transform: scale(1.03);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @keyframes tapPop {
+    0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.95; }
+    100% { transform: translate(-50%, -140%) scale(1.45); opacity: 0; }
+  }
+
+  .tap-burst {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.35rem;
+    color: var(--gate-accent-soft);
+    animation: tapPop 0.65s ease-out forwards;
+    z-index: 120;
+  }
+</style>
 </head>
 <body class="font-sans antialiased selection:bg-rose-200 selection:text-rose-900">
+  <div id="intro-gate" class="fixed inset-0 z-[110] flex flex-col items-center justify-between px-6 py-12 text-center">
+  <div class="max-w-md pt-2">
+    <p class="font-serif text-lg sm:text-xl font-semibold px-4 py-2 rounded-2xl bg-purple-100/80 text-purple-900 border border-purple-200/80 shadow-sm">
+      Todos mis 28 son especiales gracias a vos
+    </p>
+  </div>
+
+  <div class="max-w-sm w-full space-y-5">
+    <div id="gate-heart" class="w-24 h-24 mx-auto rounded-full bg-purple-700 text-white flex items-center justify-center shadow-[0_18px_40px_rgba(126,34,206,0.28)] transition-transform duration-150">
+      <i class="fa-solid fa-heart text-4xl"></i>
+    </div>
+
+    <div class="w-full h-2 rounded-full bg-purple-200/80 overflow-hidden">
+      <div id="gate-progress" class="h-full bg-purple-700 transition-all duration-150" style="width: 0%;"></div>
+    </div>
+
+    <button id="gate-tap-btn" type="button"
+      class="w-full py-3.5 px-6 rounded-full bg-purple-700 hover:bg-purple-800 active:scale-95 text-white font-semibold text-base shadow-[0_12px_28px_rgba(126,34,206,0.3)] transition cursor-pointer">
+      Toca aquí
+    </button>
+  </div>
+
+  <div class="text-xs font-medium tracking-wide px-3.5 py-1.5 rounded-full bg-white/90 text-purple-800 border border-purple-200/80 shadow-sm">
+    <span id="gate-count" class="font-bold">28</span>
+  </div>
+</div>
 
   <div id="hearts-container" aria-hidden="true"></div>
 
@@ -642,5 +707,64 @@
     render();
     setInterval(updateCounter, 30000);
   </script>
+  <script>
+    (() => {
+      const TOTAL = 28;
+      let remaining = TOTAL;
+
+      const gate = document.getElementById('intro-gate');
+      const tapBtn = document.getElementById('gate-tap-btn');
+      const countEl = document.getElementById('gate-count');
+      const progressEl = document.getElementById('gate-progress');
+      const heartEl = document.getElementById('gate-heart');
+
+      function spawnBurst(x, y) {
+        const burst = document.createElement('i');
+        burst.className = 'fa-solid fa-heart tap-burst';
+        burst.style.left = `${x || window.innerWidth / 2}px`;
+        burst.style.top = `${y || window.innerHeight / 2}px`;
+        document.body.appendChild(burst);
+        setTimeout(() => burst.remove(), 700);
+      }
+
+      function irALaCarta() {
+        gate.classList.add('gate-done');
+
+        const envelope = document.getElementById('envelope-wrapper');
+        if (envelope && !envelope.classList.contains('envelope-open')) {
+          envelope.classList.add('envelope-open');
+          const icon = document.getElementById('envelope-icon');
+          const label = document.getElementById('envelope-label');
+          if (icon) icon.className = 'fa-solid fa-envelope-open text-2xl';
+          if (label) label.textContent = 'Cerrar carta';
+        }
+
+        const cartaSection = envelope ? envelope.closest('section') : null;
+        if (cartaSection) {
+          cartaSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function onTap(e) {
+        if (remaining <= 0) return;
+        remaining -= 1;
+        countEl.textContent = remaining;
+        progressEl.style.width = `${((TOTAL - remaining) / TOTAL) * 100}%`;
+
+        heartEl.style.transform = 'scale(1.16)';
+        setTimeout(() => { heartEl.style.transform = 'scale(1)'; }, 120);
+
+        const point = e.touches?.[0] || e;
+        spawnBurst(point.clientX, point.clientY);
+
+        if (remaining === 0) {
+          setTimeout(irALaCarta, 180);
+        }
+      }
+
+      tapBtn.addEventListener('pointerdown', onTap);
+    })();
+  </script>
 </body>
 </html>
+
