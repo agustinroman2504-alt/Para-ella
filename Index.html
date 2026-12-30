@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para vos ❤️</title>
+  <style>
+    :root {
+      --bg: #fff5f7;
+      --card: #ffffff;
+      --accent: #e11d48;
+      --text: #27272a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #ffe4e6, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 620px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 50px rgba(225, 29, 72, 0.12);
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--accent); }
+    .counter {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 16px 0 24px;
+      padding: 12px 16px;
+      background: #fff1f2;
+      border-radius: 14px;
+    }
+    p { line-height: 1.7; margin: 0 0 24px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #sorpresa {
+      display: none;
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #fdf2f8;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Para mi novia ❤️</h1>
+    <div class="counter" id="contador">Cargando...</div>
+    <p>
+      Escribí acá por qué te gusta pasar tiempo con ella, su primer recuerdo juntos
+      o una frase que siempre les haga gracia.
+    </p>
+    <button onclick="mostrarSorpresa()">Abrir nota secreta</button>
+    <div id="sorpresa">“Gracias por hacer que cualquier día común se sienta especial.”</div>
+  </main>
+
+  <script>
+    // Cambiá esta fecha por el día que empezaron (AAAA, MES-1, DÍA)
+    const inicio = new Date(2025, 0, 1);
+    const hoy = new Date();
+    const dias = Math.max(0, Math.floor((hoy - inicio) / (1000 * 60 * 60 * 24)));
+    document.getElementById("contador").textContent =
+      `Llevamos ${dias} días compartiendo momentos`;
+
+    function mostrarSorpresa() {
+      document.getElementById("sorpresa").style.display = "block";
+    }
+  </script>
+</body>
+</html>
